@@ -16,6 +16,10 @@
   "config_subentries": {
     "stop": {
       "entry_type": "Stop",
+      "initiate_flow": {
+        "user": "Add stop",
+        "reconfigure": "Reconfigure stop"
+      },
       "step": {
         "user": {
           "title": "Find a stop",

@@ -16,6 +16,10 @@
   "config_subentries": {
     "stop": {
       "entry_type": "Przystanek",
+      "initiate_flow": {
+        "user": "Dodaj przystanek",
+        "reconfigure": "Skonfiguruj ponownie przystanek"
+      },
       "step": {
         "user": {
           "title": "Znajdź przystanek",
