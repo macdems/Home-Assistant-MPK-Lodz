@@ -17,7 +17,9 @@ Each stop configuration has its own sensor. To create separate boards for the sa
 
 ## Sensor data
 
-The sensor state is the number of listed departures. Its `list` attribute contains an array of objects like the following.
+The sensor state shows the next departure, for example `16, kier. DĄBROWA NIŻSZA: 14:10 (8m)`. It is `unknown` when the list is empty. The `stop_name` attribute contains the stop name from GTFS.
+
+The `list` attribute contains an array of objects like the following.
 
 ```json
 [
@@ -57,7 +59,7 @@ To get JSON text in a Home Assistant template, use `to_json` and substitute your
 {{ (state_attr('sensor.mpk_lodz_your_stop_departures', 'list') or []) | to_json }}
 ```
 
-The list is available in the current sensor attributes. Recorder stores the numeric sensor state and skips the `list` attribute.
+The list is available in the current sensor attributes. Recorder stores the sensor state and skips the `list` attribute.
 
 ## Feed updates
 
@@ -69,7 +71,7 @@ The list is available in the current sensor attributes. Recorder stores the nume
 
 Point Marketplace to this repository or replace the integration files manually, then restart Home Assistant. Keep the existing **MPK Łódź** entry in **Devices & services**. The component retains the `mpk_lodz` domain and reuses existing entity identifiers. It matches old stop numbers to GTFS stop codes and old stop IDs to GTFS stop IDs. If a stop becomes unavailable after the upgrade, edit it and choose the matching stop from the catalog.
 
-Cards and automations that used HTML table attributes or the former text sensor state need to use the `list` attribute.
+Cards and automations that used HTML table attributes or counted departures from the numeric sensor state can use the `list` attribute.
 
 ## Tests
 

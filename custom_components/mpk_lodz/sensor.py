@@ -10,7 +10,7 @@ from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import MpkConfigEntry
-from .configuration import legacy_identifiers
+from .configuration import configured_stop_id, legacy_identifiers
 from .const import DEFAULT_NAME, DOMAIN, SUBENTRY_STOP, WARSAW
 from .coordinator import MpkCoordinator
 
@@ -28,7 +28,7 @@ async def async_setup_entry(
 
 
 class MpkDeparturesSensor(CoordinatorEntity[MpkCoordinator], SensorEntity):
-    """Count and list the nearest departures for each matching line."""
+    """Show the next departure and list departures for each matching line."""
 
     _attr_icon = "mdi:bus-clock"
     _attr_has_entity_name = True
@@ -38,6 +38,7 @@ class MpkDeparturesSensor(CoordinatorEntity[MpkCoordinator], SensorEntity):
     def __init__(self, entry: MpkConfigEntry, subentry: ConfigSubentry) -> None:
         super().__init__(entry.runtime_data)
         self._board_id = subentry.subentry_id
+        self._stop_data = subentry.data
         integration_name = entry.data.get(CONF_NAME, DEFAULT_NAME)
         self._attr_unique_id, device_id = legacy_identifiers(entry, subentry) or (
             subentry.subentry_id,
@@ -81,5 +82,16 @@ class MpkDeparturesSensor(CoordinatorEntity[MpkCoordinator], SensorEntity):
                     "realtime": departure.realtime,
                 }
             )
-        self._attr_native_value = len(rows)
-        self._attr_extra_state_attributes = {"list": rows}
+        self._attr_native_value = None
+        if rows:
+            next_departure = rows[0]
+            self._attr_native_value = (
+                f"{next_departure['line']}, kier. {next_departure['direction']}: "
+                f"{next_departure['departure']} ({next_departure['time_to_departure']}m)"
+            )
+        catalog = self.coordinator.catalog
+        stop_id = configured_stop_id(self._stop_data, catalog)
+        self._attr_extra_state_attributes = {
+            "list": rows,
+            "stop_name": catalog[stop_id].name if stop_id is not None else None,
+        }

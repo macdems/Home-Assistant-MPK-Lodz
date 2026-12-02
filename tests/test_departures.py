@@ -11,7 +11,7 @@ import pytest
 from aiohttp import ClientConnectionError
 from google.transit import gtfs_realtime_pb2 as gtfs
 from homeassistant import bootstrap, config_entries, loader
-from homeassistant.const import CONF_NAME
+from homeassistant.const import CONF_NAME, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 
@@ -270,20 +270,40 @@ async def test_home_assistant_flow_shared_bin_and_cached_zip(tmp_path, archive_b
             assert len(sensors) == 2
             assert all("list" in entity.attributes for entity in sensors)
 
-            upcoming = int(datetime.now(UTC).timestamp()) + 600
-            coordinator.async_set_updated_data(
-                {
-                    board_id: (
-                        Departure(upcoming, "10A", "Retkinia", "live", True),
-                        Departure(upcoming + 60, "10A", "Retkinia", "scheduled", False),
-                    )
-                    for board_id in coordinator.data
-                }
-            )
-            for sensor in hass.states.async_all("sensor"):
+            now = datetime(2026, 12, 4, 13, 2, tzinfo=UTC)
+            upcoming = int(now.timestamp()) + 480
+            with patch(
+                "custom_components.mpk_lodz.sensor.datetime", wraps=datetime
+            ) as clock:
+                clock.now.return_value = now
+                coordinator.async_set_updated_data(
+                    {
+                        board_id: (
+                            Departure(upcoming, "16", "DĄBROWA NIŻSZA", "live", True),
+                            Departure(
+                                upcoming + 60, "10A", "Retkinia", "scheduled", False
+                            ),
+                        )
+                        for board_id in coordinator.data
+                    }
+                )
+            sensors = hass.states.async_all("sensor")
+            assert {sensor.attributes["stop_name"] for sensor in sensors} == {
+                "Gdańska",
+                "Łódź Fabryczna",
+            }
+            for sensor in sensors:
+                assert sensor.state == "16, kier. DĄBROWA NIŻSZA: 14:10 (8m)"
                 realtime, scheduled = sensor.attributes["list"]
                 assert realtime["realtime"] is True
                 assert scheduled["realtime"] is False
                 assert "source" not in realtime and "source" not in scheduled
+
+            coordinator.async_set_updated_data(
+                {board_id: () for board_id in coordinator.data}
+            )
+            for sensor in hass.states.async_all("sensor"):
+                assert sensor.state == STATE_UNKNOWN
+                assert sensor.attributes["list"] == []
     finally:
         await hass.async_stop(force=True)
