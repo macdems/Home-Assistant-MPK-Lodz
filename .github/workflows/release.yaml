@@ -1,0 +1,38 @@
+name: Publish Marketplace release
+
+on:
+  push:
+    tags:
+      - "**"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the tagged commit
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Package the integration
+        run: |
+          git archive --format=zip --output="$RUNNER_TEMP/mpk_lodz.zip" \
+            "$GITHUB_SHA:custom_components/mpk_lodz"
+
+      - name: Publish the release and ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view --repo "$GITHUB_REPOSITORY" -- "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload --clobber --repo "$GITHUB_REPOSITORY" -- \
+              "$GITHUB_REF_NAME" "$RUNNER_TEMP/mpk_lodz.zip"
+          else
+            gh release create --verify-tag --generate-notes --repo "$GITHUB_REPOSITORY" -- \
+              "$GITHUB_REF_NAME" "$RUNNER_TEMP/mpk_lodz.zip"
+          fi

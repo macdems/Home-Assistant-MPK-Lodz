@@ -1,0 +1,75 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "MPK Łódź",
+        "description": "Dodaj usługę. Przystanki wybierzesz po jej uruchomieniu.",
+        "data": {
+          "name": "Nazwa usługi"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Usługa MPK Łódź jest już skonfigurowana."
+    }
+  },
+  "config_subentries": {
+    "stop": {
+      "entry_type": "Przystanek",
+      "step": {
+        "user": {
+          "title": "Znajdź przystanek",
+          "data": {
+            "query": "Nazwa, numer lub ID przystanku"
+          }
+        },
+        "reconfigure": {
+          "title": "Zmień konfigurację przystanku",
+          "data": {
+            "query": "Nazwa, numer lub ID przystanku"
+          }
+        },
+        "stop": {
+          "title": "Odjazdy z przystanku",
+          "data": {
+            "stop_id": "Przystanek",
+            "name": "Własna nazwa",
+            "lines": "Linie (oddziel przecinkami)",
+            "directions": "Kierunki (oddziel przecinkami)"
+          },
+          "data_description": {
+            "lines": "Puste pole oznacza wszystkie linie.",
+            "directions": "Możesz wpisać fragment nazwy przystanku końcowego. Puste pole oznacza wszystkie kierunki."
+          }
+        }
+      },
+      "error": {
+        "no_stops": "Nie znaleziono przystanku. Sprawdź numer lub wpisz fragment nazwy.",
+        "too_many_stops": "Znaleziono ponad 50 przystanków. Wpisz dokładniejszą nazwę lub numer.",
+        "duplicate_stop": "Taki przystanek z tymi filtrami jest już skonfigurowany."
+      },
+      "abort": {
+        "not_ready": "Katalog przystanków jest jeszcze niedostępny. Spróbuj ponownie po uruchomieniu integracji.",
+        "stop_changed": "Przystanek zniknął z rozkładu podczas konfiguracji. Wyszukaj go ponownie.",
+        "reconfigure_successful": "Zaktualizowano konfigurację przystanku."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "departures": {
+        "name": "Odjazdy"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "description": "Ustaw częstotliwość pobierania danych na żywo dla wszystkich przystanków.",
+        "data": {
+          "realtime_interval": "Odstęp między pobraniami BIN (sekundy)"
+        }
+      }
+    }
+  }
+}

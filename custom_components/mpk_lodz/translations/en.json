@@ -1,0 +1,75 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "MPK Łódź",
+        "description": "Add the service. Once it is ready, you can configure your stops.",
+        "data": {
+          "name": "Service name"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "The MPK Łódź service is already configured."
+    }
+  },
+  "config_subentries": {
+    "stop": {
+      "entry_type": "Stop",
+      "step": {
+        "user": {
+          "title": "Find a stop",
+          "data": {
+            "query": "Stop name, public number, or ID"
+          }
+        },
+        "reconfigure": {
+          "title": "Reconfigure stop",
+          "data": {
+            "query": "Stop name, public number, or ID"
+          }
+        },
+        "stop": {
+          "title": "Stop departures",
+          "data": {
+            "stop_id": "Stop",
+            "name": "Custom name",
+            "lines": "Lines (comma-separated)",
+            "directions": "Directions (comma-separated)"
+          },
+          "data_description": {
+            "lines": "Leave blank to include every line.",
+            "directions": "You can enter part of a destination name. Leave blank for all directions."
+          }
+        }
+      },
+      "error": {
+        "no_stops": "No matching stops. Check the number or enter part of the name.",
+        "too_many_stops": "More than 50 stops match. Enter a more specific name or number.",
+        "duplicate_stop": "This stop and its filters are already configured."
+      },
+      "abort": {
+        "not_ready": "The stop catalog is not ready yet. Try again once the integration is running.",
+        "stop_changed": "This stop disappeared from the latest schedule. Search for the stop again.",
+        "reconfigure_successful": "Stop configuration updated."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "departures": {
+        "name": "Departures"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "description": "Set how often live data is downloaded for all stops.",
+        "data": {
+          "realtime_interval": "Time between BIN downloads (seconds)"
+        }
+      }
+    }
+  }
+}
