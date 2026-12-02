@@ -79,7 +79,7 @@ class MpkDeparturesSensor(CoordinatorEntity[MpkCoordinator], SensorEntity):
                     "departure_ts": departure.timestamp,
                     "time_to_departure": seconds // 60,
                     "seconds_to_departure": seconds,
-                    "realtime": departure.realtime,
+                    "realtime": int(departure.realtime),
                 }
             )
         self._attr_native_value = None
