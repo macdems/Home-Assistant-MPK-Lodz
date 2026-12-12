@@ -8,6 +8,8 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 import pytest
+import yaml
+from homeassistant.setup import async_setup_component
 from aiohttp import ClientConnectionError
 from google.transit import gtfs_realtime_pb2 as gtfs
 from homeassistant import bootstrap, config_entries, loader
@@ -270,6 +272,72 @@ async def test_home_assistant_flow_shared_bin_and_cached_zip(tmp_path, archive_b
             assert len(sensors) == 2
             assert all("list" in entity.attributes for entity in sensors)
 
+            before = requests.copy()
+            stops = {s.attributes["stop_name"]: s.entity_id for s in sensors}
+
+            async def query(stop, day, **fields):
+                return await hass.services.async_call(
+                    DOMAIN,
+                    "get_departures",
+                    {"entity_id": stops[stop], "date": day, **fields},
+                    blocking=True,
+                    return_response=True,
+                )
+
+            with patch(
+                "custom_components.mpk_lodz.services.datetime", wraps=datetime
+            ) as clock:
+                clock.now.return_value = datetime(2026, 12, 10, 10, tzinfo=UTC)
+                stop = "Łódź Fabryczna"
+                assert not (await query(stop, "2026-12-11"))["list"]
+                result = await query(
+                    stop, "2026-12-12", line="10a", start_time="12:10", end_time="12:14"
+                )
+                assert result["stop_name"] == stop
+                assert result["date"] == "2026-12-12"
+                assert [r["departure"] for r in result["list"]] == ["12:10", "12:12"]
+                assert all(r["realtime"] == 0 for r in result["list"])
+                night = await query("Gdańska", "2026-12-13", end_time="01:00")
+                assert len(night["list"]) == 5
+                assert night["list"][0]["departure"] == "00:01"
+                assert not (await query(stop, "2026-12-12", line="N3"))["list"]
+
+                async def lookup(**fields):
+                    return await hass.services.async_call(
+                        DOMAIN,
+                        "get_departures",
+                        {"date": "2026-12-12", **fields},
+                        blocking=True,
+                        return_response=True,
+                    )
+
+                auto = await lookup(line="10A")
+                assert auto["stop_name"] == stop and len(auto["list"]) == 5
+                other = await lookup(line="10A", stop="gdanska", direction="retkinia")
+                assert other["stop_name"] == "Gdańska"
+                assert len(other["list"]) == 3
+                assert (await lookup())["status"] == "choose_stop"
+                assert (await lookup(line="96"))["status"] == "specify_stop"
+                assert (await lookup(stop="0002", line="10A")) == auto
+            scripts = yaml.safe_load((source / "examples/assist_pl.yaml").read_text())
+            assert await async_setup_component(hass, "script", {"script": scripts})
+            with patch(
+                "custom_components.mpk_lodz.services.datetime", wraps=datetime
+            ) as clock:
+                clock.now.return_value = datetime(2026, 12, 10, 10, tzinfo=UTC)
+                with patch(
+                    "homeassistant.util.dt.now", return_value=clock.now.return_value
+                ):
+                    answer = await hass.services.async_call(
+                        "script",
+                        "mpk_odjazdy",
+                        {"linia": "10A", "dni": 2},
+                        blocking=True,
+                        return_response=True,
+                    )
+                assert answer == auto
+            assert requests == before
+
             now = datetime(2026, 12, 4, 13, 2, tzinfo=UTC)
             upcoming = int(now.timestamp()) + 480
             with patch(
@@ -295,8 +363,8 @@ async def test_home_assistant_flow_shared_bin_and_cached_zip(tmp_path, archive_b
             for sensor in sensors:
                 assert sensor.state == "16, kier. DĄBROWA NIŻSZA: 14:10 (8m)"
                 realtime, scheduled = sensor.attributes["list"]
-                assert realtime["realtime"] is True
-                assert scheduled["realtime"] is False
+                assert realtime["realtime"] == 1
+                assert scheduled["realtime"] == 0
                 assert "source" not in realtime and "source" not in scheduled
 
             coordinator.async_set_updated_data(

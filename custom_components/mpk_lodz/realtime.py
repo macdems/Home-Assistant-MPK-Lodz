@@ -26,12 +26,20 @@ class Board:
     stop_id: str
     lines: frozenset[str]
     directions: tuple[str, ...]
+    extra_direction: str = ""
 
     def matches(self, visit: Visit) -> bool:
         """Check line and direction independently."""
-        return (not self.lines or visit.line.casefold() in self.lines) and (
-            not self.directions
-            or any(value in normalize(visit.direction) for value in self.directions)
+        return (
+            (not self.lines or visit.line.casefold() in self.lines)
+            and (
+                not self.directions
+                or any(value in normalize(visit.direction) for value in self.directions)
+            )
+            and (
+                not self.extra_direction
+                or self.extra_direction in normalize(visit.direction)
+            )
         )
 
 

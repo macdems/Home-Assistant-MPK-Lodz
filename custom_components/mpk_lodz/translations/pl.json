@@ -75,5 +75,34 @@
         }
       }
     }
+  },
+  "services": {
+    "get_departures": {
+      "name": "Pobierz odjazdy",
+      "description": "Zwraca do pięciu nadchodzących odjazdów każdej linii według czasu w Łodzi.",
+      "fields": {
+        "stop": {
+          "name": "Nazwa lub numer przystanku"
+        },
+        "direction": {
+          "name": "Kierunek"
+        },
+        "entity_id": {
+          "name": "Przystanek MPK"
+        },
+        "date": {
+          "name": "Data"
+        },
+        "start_time": {
+          "name": "Od godziny (włącznie)"
+        },
+        "end_time": {
+          "name": "Do godziny (wyłącznie)"
+        },
+        "line": {
+          "name": "Linia"
+        }
+      }
+    }
   }
 }

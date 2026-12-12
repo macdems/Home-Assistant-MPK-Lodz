@@ -75,5 +75,34 @@
         }
       }
     }
+  },
+  "services": {
+    "get_departures": {
+      "name": "Get departures",
+      "description": "Return up to five upcoming departures per line in Łódź local time.",
+      "fields": {
+        "stop": {
+          "name": "Stop name or code"
+        },
+        "direction": {
+          "name": "Direction"
+        },
+        "entity_id": {
+          "name": "MPK stop sensor"
+        },
+        "date": {
+          "name": "Date"
+        },
+        "start_time": {
+          "name": "Start time (inclusive)"
+        },
+        "end_time": {
+          "name": "End time (exclusive)"
+        },
+        "line": {
+          "name": "Line"
+        }
+      }
+    }
   }
 }

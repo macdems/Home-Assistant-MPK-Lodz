@@ -58,6 +58,11 @@ class MpkCoordinator(DataUpdateCoordinator[dict[str, tuple[Departure, ...]]]):
         self._next_archive_check = 0.0
         self._archive_task = None
 
+    @property
+    def current_feed(self) -> FeedMessage | None:
+        """Share the last snapshot with on-demand queries."""
+        return self._feed
+
     async def _async_setup(self) -> None:
         metadata = await self.hass.async_add_executor_job(self.schedule.metadata)
         if metadata is None:

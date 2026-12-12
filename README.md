@@ -30,7 +30,7 @@ The `list` attribute contains an array of objects like the following.
     "departure_ts": 1796561040,
     "time_to_departure": 4,
     "seconds_to_departure": 250,
-    "realtime": true
+    "realtime": 1
   },
   {
     "line": "10A",
@@ -39,7 +39,7 @@ The `list` attribute contains an array of objects like the following.
     "departure_ts": 1796561640,
     "time_to_departure": 14,
     "seconds_to_departure": 850,
-    "realtime": false
+    "realtime": 0
   }
 ]
 ```
@@ -51,7 +51,7 @@ The `list` attribute contains an array of objects like the following.
 | `departure` | Departure time as `HH:MM` in the `Europe/Warsaw` time zone. |
 | `departure_ts` | Unix timestamp in seconds, including the departure date. |
 | `time_to_departure`, `seconds_to_departure` | Whole minutes and seconds remaining when the sensor last refreshed. |
-| `realtime` | Boolean. `true` means GTFS-RT supplied a prediction or delay, including delays carried forward from an earlier stop on the trip. `false` means the departure uses the published timetable. |
+| `realtime` | `1` means GTFS-RT supplied a prediction or delay, including delays carried forward from an earlier stop on the trip. `0` means the departure uses the published timetable. |
 
 To get JSON text in a Home Assistant template, use `to_json` and substitute your sensor's entity ID.
 
@@ -60,6 +60,34 @@ To get JSON text in a Home Assistant template, use `to_json` and substitute your
 ```
 
 The list is available in the current sensor attributes. Recorder stores the sensor state and skips the `list` attribute.
+
+## Querying a future departure with Assist
+
+Copy [the Polish script](examples/assist_pl.yaml) into `scripts.yaml`, reload scripts,
+and expose **Odjazdy MPK Łódź** to an AI conversation agent with device control.
+The script assumes Home Assistant uses Europe/Warsaw. Try “O której pojutrze rano
+odjeżdża dziewięćdziesiąt sześć?” or “Kiedy odjeżdża linia 10A z przystanku 0002?”.
+The agent supplies a day offset and local times. Home Assistant computes the date.
+
+To test the response directly in Developer Tools → Actions, choose a date in the local timetable.
+
+```yaml
+action: mpk_lodz.get_departures
+data:
+  line: "96"
+  date: "2026-12-14"
+  start_time: "06:00:00"
+  end_time: "12:00:00"
+```
+
+Only `date` is required. Times default to the whole local day, including the start
+and excluding the end. Past departures are omitted. The action returns up to five
+departures per line within the window, using the cached snapshot for today and
+the local timetable for future dates. Queries never download either feed.
+
+- With no stop, an explicit line assignment takes priority. Otherwise the action checks configured stops for service by that line, even if their sensors filter it out.
+- Pass `stop` to search the whole catalog by public code (keep leading zeros) or name. Use `direction` to narrow results by destination. Alternatively pass `entity_id` to respect a specific sensor's filters.
+- The response includes `status`, `list` and, for a resolved stop, `stop_name` and `date`. Each row includes line, direction, departure, departure_ts and realtime. For `choose_stop`, ask the user to select from `stops` (up to ten suggestions). For `specify_stop`, ask for a stop name or code. An empty `no_data` result can also mean the date falls outside the published schedule.
 
 ## Feed updates
 

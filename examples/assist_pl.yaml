@@ -1,0 +1,50 @@
+mpk_odjazdy:
+  alias: Odjazdy MPK Łódź
+  description: >-
+    Sprawdź odjazdy autobusów i tramwajów w Łodzi. Jeśli użytkownik
+    nie podał przystanku, najpierw wywołaj skrypt bez przystanku.
+    Przy choose_stop zapytaj o wybór ze stops i ponów z numerem przystanku.
+    Przy specify_stop poproś o nazwę lub numer. Przy no_data powiedz,
+    że brak danych dla tego przedziału. Realtime 0 oznacza rozkład, 1 prognozę.
+  mode: parallel
+  fields:
+    linia:
+      description: Numer lub symbol linii, np. 96, 10A albo N3.
+      selector:
+        text:
+    przystanek:
+      description: Nazwa lub numer przystanku, tylko jeśli podano.
+      selector:
+        text:
+    kierunek:
+      description: Nazwa krańcówki, tylko jeśli podano.
+      selector:
+        text:
+    dni:
+      description: Liczba dni od dziś do daty odjazdu. Zero oznacza dzisiaj.
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 365
+          mode: box
+    od:
+      description: Początek przedziału HH:MM:SS. Rano od 06:00:00.
+      selector:
+        time:
+    do_godziny:
+      description: Koniec przedziału HH:MM:SS. Rano do 12:00:00.
+      selector:
+        time:
+  sequence:
+    - action: mpk_lodz.get_departures
+      data:
+        line: "{{ linia | default('') }}"
+        stop: "{{ przystanek | default('') }}"
+        direction: "{{ kierunek | default('') }}"
+        date: "{{ (now().date() + timedelta(days=dni | default(0) | int)).isoformat() }}"
+        start_time: "{{ od | default('00:00:00') }}"
+        end_time: "{{ do_godziny | default('23:59:59') }}"
+      response_variable: wynik
+    - stop: Zwróć odjazdy
+      response_variable: wynik

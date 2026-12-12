@@ -1,0 +1,27 @@
+get_departures:
+  fields:
+    stop:
+      selector:
+        text:
+    direction:
+      selector:
+        text:
+    entity_id:
+      selector:
+        entity:
+          filter:
+            - integration: mpk_lodz
+              domain: sensor
+    date:
+      required: true
+      selector:
+        date:
+    start_time:
+      selector:
+        time:
+    end_time:
+      selector:
+        time:
+    line:
+      selector:
+        text:
