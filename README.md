@@ -27,6 +27,8 @@ The `list` attribute contains an array of objects like the following.
     "line": "10A",
     "direction": "Retkinia",
     "departure": "13:44",
+    "scheduled_departure": "13:42",
+    "delay": 120,
     "departure_ts": 1796561040,
     "time_to_departure": 4,
     "seconds_to_departure": 250,
@@ -36,6 +38,8 @@ The `list` attribute contains an array of objects like the following.
     "line": "10A",
     "direction": "Retkinia",
     "departure": "13:54",
+    "scheduled_departure": "13:54",
+    "delay": null,
     "departure_ts": 1796561640,
     "time_to_departure": 14,
     "seconds_to_departure": 850,
@@ -49,6 +53,8 @@ The `list` attribute contains an array of objects like the following.
 | `line` | Public line number or label. |
 | `direction` | Destination from the GTFS schedule. |
 | `departure` | Departure time as `HH:MM` in the `Europe/Warsaw` time zone. |
+| `scheduled_departure` | Original timetable time in Warsaw (`HH:MM`). |
+| `delay` | Signed seconds relative to the timetable. Positive means late, negative means early, `0` means predicted on time and `null` means no prediction. |
 | `departure_ts` | Unix timestamp in seconds, including the departure date. |
 | `time_to_departure`, `seconds_to_departure` | Whole minutes and seconds remaining when the sensor last refreshed. |
 | `realtime` | `1` means GTFS-RT supplied a prediction or delay, including delays carried forward from an earlier stop on the trip. `0` means the departure uses the published timetable. |
@@ -87,7 +93,7 @@ the local timetable for future dates. Queries never download either feed.
 
 - With no stop, an explicit line assignment takes priority. Otherwise the action checks configured stops for service by that line, even if their sensors filter it out.
 - Pass `stop` to search the whole catalog by public code (keep leading zeros) or name. Use `direction` to narrow results by destination. Alternatively pass `entity_id` to respect a specific sensor's filters.
-- The response includes `status`, `list` and, for a resolved stop, `stop_name` and `date`. Each row includes line, direction, departure, departure_ts and realtime. For `choose_stop`, ask the user to select from `stops` (up to ten suggestions). For `specify_stop`, ask for a stop name or code. An empty `no_data` result can also mean the date falls outside the published schedule.
+- The response includes `status`, `list` and, for a resolved stop, `stop_name` and `date`. Each row includes line, direction, departure, scheduled_departure, departure_ts, delay and realtime. For `choose_stop`, ask the user to select from `stops` (up to ten suggestions). For `specify_stop`, ask for a stop name or code. An empty `no_data` result can also mean the date falls outside the published schedule.
 
 ## Feed updates
 

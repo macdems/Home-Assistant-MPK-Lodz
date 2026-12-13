@@ -129,6 +129,9 @@ def test_five_per_line_with_live_and_scheduled_departures(schedule):
         "10A-6",
         "10A-7",
     ]
+    assert [item.delay for item in main] == [240, -180, None, 0, None]
+    assert main[0].as_dict()["scheduled_departure"] == "12:02"
+    assert main[1].as_dict()["scheduled_departure"] == "12:10"
     assert [item.realtime for item in main] == [True, True, False, True, False]
     assert [item.timestamp - int(NOW.timestamp()) for item in main] == [
         380,
@@ -296,6 +299,10 @@ async def test_home_assistant_flow_shared_bin_and_cached_zip(tmp_path, archive_b
                 assert result["stop_name"] == stop
                 assert result["date"] == "2026-12-12"
                 assert [r["departure"] for r in result["list"]] == ["12:10", "12:12"]
+                assert all(
+                    r["delay"] is None and r["scheduled_departure"] == r["departure"]
+                    for r in result["list"]
+                )
                 assert all(r["realtime"] == 0 for r in result["list"])
                 night = await query("Gdańska", "2026-12-13", end_time="01:00")
                 assert len(night["list"]) == 5
@@ -347,9 +354,9 @@ async def test_home_assistant_flow_shared_bin_and_cached_zip(tmp_path, archive_b
                 coordinator.async_set_updated_data(
                     {
                         board_id: (
-                            Departure(upcoming, "16", "DĄBROWA NIŻSZA", "live", True),
+                            Departure(upcoming, "16", "DĄBROWA NIŻSZA", "live", 0),
                             Departure(
-                                upcoming + 60, "10A", "Retkinia", "scheduled", False
+                                upcoming + 60, "10A", "Retkinia", "scheduled", None
                             ),
                         )
                         for board_id in coordinator.data
@@ -364,7 +371,11 @@ async def test_home_assistant_flow_shared_bin_and_cached_zip(tmp_path, archive_b
                 assert sensor.state == "16, kier. DĄBROWA NIŻSZA: 14:10 (8m)"
                 realtime, scheduled = sensor.attributes["list"]
                 assert realtime["realtime"] == 1
+                assert realtime["delay"] == 0
+                assert realtime["scheduled_departure"] == "14:10"
                 assert scheduled["realtime"] == 0
+                assert scheduled["delay"] is None
+                assert scheduled["scheduled_departure"] == "14:11"
                 assert "source" not in realtime and "source" not in scheduled
 
             coordinator.async_set_updated_data(

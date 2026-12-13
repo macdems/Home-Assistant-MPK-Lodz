@@ -7,7 +7,7 @@ from datetime import datetime
 
 from google.transit import gtfs_realtime_pb2 as gtfs
 
-from .const import MAX_DEPARTURES, MAX_FEED_AGE
+from .const import MAX_DEPARTURES, MAX_FEED_AGE, WARSAW
 from .schedule import Schedule, ScheduleReader, Visit, normalize, service_origin
 
 StopTimeUpdate = gtfs.TripUpdate.StopTimeUpdate
@@ -51,7 +51,25 @@ class Departure:
     line: str
     direction: str
     trip_id: str
-    realtime: bool
+    delay: int | None = field(compare=False)
+
+    @property
+    def realtime(self) -> bool:
+        """A zero-second prediction still comes from GTFS-RT."""
+        return self.delay is not None
+
+    def as_dict(self) -> dict[str, str | int | None]:
+        """Serialize the shared sensor and action fields in local time."""
+        scheduled = self.timestamp - (self.delay or 0)
+        return {
+            "line": self.line,
+            "direction": self.direction,
+            "departure": datetime.fromtimestamp(self.timestamp, WARSAW).strftime("%H:%M"),
+            "scheduled_departure": datetime.fromtimestamp(scheduled, WARSAW).strftime("%H:%M"),
+            "departure_ts": self.timestamp,
+            "delay": self.delay,
+            "realtime": int(self.realtime),
+        }
 
 
 @dataclass(slots=True)
@@ -221,7 +239,7 @@ def departures_by_board(
                                 visit.line,
                                 visit.direction,
                                 visit.trip_id,
-                                delay is not None,
+                                delay,
                             ),
                         )
                         if len(bucket) > MAX_DEPARTURES:

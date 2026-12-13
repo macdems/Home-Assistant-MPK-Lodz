@@ -11,7 +11,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import MpkConfigEntry
 from .configuration import configured_stop_id, legacy_identifiers
-from .const import DEFAULT_NAME, DOMAIN, SUBENTRY_STOP, WARSAW
+from .const import DEFAULT_NAME, DOMAIN, SUBENTRY_STOP
 from .coordinator import MpkCoordinator
 
 
@@ -71,15 +71,9 @@ class MpkDeparturesSensor(CoordinatorEntity[MpkCoordinator], SensorEntity):
             seconds = int(departure.timestamp - now)
             rows.append(
                 {
-                    "line": departure.line,
-                    "direction": departure.direction,
-                    "departure": datetime.fromtimestamp(
-                        departure.timestamp, WARSAW
-                    ).strftime("%H:%M"),
-                    "departure_ts": departure.timestamp,
+                    **departure.as_dict(),
                     "time_to_departure": seconds // 60,
                     "seconds_to_departure": seconds,
-                    "realtime": int(departure.realtime),
                 }
             )
         self._attr_native_value = None

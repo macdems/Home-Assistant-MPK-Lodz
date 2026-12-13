@@ -150,17 +150,7 @@ def register_actions(hass: HomeAssistant) -> None:
                     break
                 if line and item.line.casefold() != line:
                     continue
-                rows.append(
-                    {
-                        "line": item.line,
-                        "direction": item.direction,
-                        "departure": datetime.fromtimestamp(
-                            item.timestamp, WARSAW
-                        ).strftime("%H:%M"),
-                        "departure_ts": item.timestamp,
-                        "realtime": int(item.realtime),
-                    }
-                )
+                rows.append(item.as_dict())
         return {
             "status": "ok" if rows else "no_data",
             "stop_name": stop_name,

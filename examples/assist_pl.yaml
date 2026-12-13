@@ -6,6 +6,9 @@ mpk_odjazdy:
     Przy choose_stop zapytaj o wybór ze stops i ponów z numerem przystanku.
     Przy specify_stop poproś o nazwę lub numer. Przy no_data powiedz,
     że brak danych dla tego przedziału. Realtime 0 oznacza rozkład, 1 prognozę.
+    Pole delay podaje odchylenie w sekundach. Wartość dodatnia oznacza opóźnienie,
+    ujemna przyspieszenie, zero punktualność, a null brak prognozy.
+    scheduled_departure to godzina rozkładowa.
   mode: parallel
   fields:
     linia:
