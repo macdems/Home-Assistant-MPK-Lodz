@@ -3,6 +3,7 @@
 from collections import Counter
 from datetime import UTC, date, datetime, timedelta
 from io import BytesIO
+import json
 from pathlib import Path
 from unittest.mock import patch
 from zipfile import ZipFile
@@ -304,6 +305,16 @@ async def test_home_assistant_flow_shared_bin_and_cached_zip(tmp_path, archive_b
                     for r in result["list"]
                 )
                 assert all(r["realtime"] == 0 for r in result["list"])
+                json_result = await query(
+                    stop, "2026-12-12", line="10a", start_time="12:10", end_time="12:14", json=True
+                )
+                try:
+                    res = json.loads(json_result["list"])
+                except Exception:
+                    raise AssertionError(
+                        f"Service returned invalid JSON in list attribute: {json_result['list']}"
+                    )
+                assert res == result["list"]
                 night = await query("Gdańska", "2026-12-13", end_time="01:00")
                 assert len(night["list"]) == 5
                 assert night["list"][0]["departure"] == "00:01"
@@ -369,7 +380,14 @@ async def test_home_assistant_flow_shared_bin_and_cached_zip(tmp_path, archive_b
             }
             for sensor in sensors:
                 assert sensor.state == "16, kier. DĄBROWA NIŻSZA: 14:10 (8m)"
-                realtime, scheduled = sensor.attributes["list"]
+                try:
+                    rows = json.loads(sensor.attributes["list"])
+                except Exception:
+                    raise AssertionError(
+                        f"Sensor {sensor.entity_id} has invalid JSON in list attribute"
+                    )
+                assert len(rows) == 2
+                realtime, scheduled = rows
                 assert realtime["realtime"] == 1
                 assert realtime["delay"] == 0
                 assert realtime["scheduled_departure"] == "14:10"
@@ -383,6 +401,6 @@ async def test_home_assistant_flow_shared_bin_and_cached_zip(tmp_path, archive_b
             )
             for sensor in hass.states.async_all("sensor"):
                 assert sensor.state == STATE_UNKNOWN
-                assert sensor.attributes["list"] == []
+                assert sensor.attributes["list"] == "[]"
     finally:
         await hass.async_stop(force=True)

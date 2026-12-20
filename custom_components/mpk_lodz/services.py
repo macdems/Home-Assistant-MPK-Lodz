@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 from datetime import datetime, time, timedelta
+import json
 
 import voluptuous as vol
 
@@ -24,6 +25,7 @@ SCHEMA = vol.Schema(
         vol.Optional("start_time", default="00:00:00"): cv.time,
         vol.Optional("end_time"): cv.time,
         vol.Optional("line"): vol.All(cv.string, str.strip),
+        vol.Optional("json", default=False): cv.boolean,
     }
 )
 
@@ -155,7 +157,7 @@ def register_actions(hass: HomeAssistant) -> None:
             "status": "ok" if rows else "no_data",
             "stop_name": stop_name,
             "date": day.isoformat(),
-            "list": rows,
+            "list": json.dumps(rows, ensure_ascii=False) if data.get("json", False) else rows,
         }
 
     hass.services.async_register(

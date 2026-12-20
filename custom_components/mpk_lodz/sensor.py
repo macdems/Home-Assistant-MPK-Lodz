@@ -1,6 +1,7 @@
 """Expose each stop's matching departures as JSON-compatible data."""
 
 from datetime import UTC, datetime
+import json
 
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.config_entries import ConfigSubentry
@@ -15,9 +16,7 @@ from .const import DEFAULT_NAME, DOMAIN, SUBENTRY_STOP
 from .coordinator import MpkCoordinator
 
 
-async def async_setup_entry(
-    hass: HomeAssistant, entry: MpkConfigEntry, async_add_entities
-) -> None:
+async def async_setup_entry(hass: HomeAssistant, entry: MpkConfigEntry, async_add_entities) -> None:
     """Create one sensor per stop configuration."""
     for subentry in entry.subentries.values():
         if subentry.subentry_type == SUBENTRY_STOP:
@@ -69,13 +68,11 @@ class MpkDeparturesSensor(CoordinatorEntity[MpkCoordinator], SensorEntity):
             if departure.timestamp < now:
                 continue
             seconds = int(departure.timestamp - now)
-            rows.append(
-                {
-                    **departure.as_dict(),
-                    "time_to_departure": seconds // 60,
-                    "seconds_to_departure": seconds,
-                }
-            )
+            rows.append({
+                **departure.as_dict(),
+                "time_to_departure": seconds // 60,
+                "seconds_to_departure": seconds,
+            })
         self._attr_native_value = None
         if rows:
             next_departure = rows[0]
@@ -86,6 +83,6 @@ class MpkDeparturesSensor(CoordinatorEntity[MpkCoordinator], SensorEntity):
         catalog = self.coordinator.catalog
         stop_id = configured_stop_id(self._stop_data, catalog)
         self._attr_extra_state_attributes = {
-            "list": rows,
+            "list": json.dumps(rows, ensure_ascii=False),
             "stop_name": catalog[stop_id].name if stop_id is not None else None,
         }

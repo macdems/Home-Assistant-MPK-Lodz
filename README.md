@@ -19,7 +19,7 @@ Each stop configuration has its own sensor. To create separate boards for the sa
 
 The sensor state shows the next departure, for example `16, kier. DĄBROWA NIŻSZA: 14:10 (8m)`. It is `unknown` when the list is empty. The `stop_name` attribute contains the stop name from GTFS.
 
-The `list` attribute contains an array of objects like the following.
+The `list` attribute contains a JSON string representing an array of objects like the following.
 
 ```json
 [
@@ -32,7 +32,7 @@ The `list` attribute contains an array of objects like the following.
     "departure_ts": 1796561040,
     "time_to_departure": 4,
     "seconds_to_departure": 250,
-    "realtime": 1
+    "realtime": true
   },
   {
     "line": "10A",
@@ -43,26 +43,26 @@ The `list` attribute contains an array of objects like the following.
     "departure_ts": 1796561640,
     "time_to_departure": 14,
     "seconds_to_departure": 850,
-    "realtime": 0
+    "realtime": false
   }
 ]
 ```
 
-| Field | Meaning |
-| --- | --- |
-| `line` | Public line number or label. |
-| `direction` | Destination from the GTFS schedule. |
-| `departure` | Departure time as `HH:MM` in the `Europe/Warsaw` time zone. |
-| `scheduled_departure` | Original timetable time in Warsaw (`HH:MM`). |
-| `delay` | Signed seconds relative to the timetable. Positive means late, negative means early, `0` means predicted on time and `null` means no prediction. |
-| `departure_ts` | Unix timestamp in seconds, including the departure date. |
-| `time_to_departure`, `seconds_to_departure` | Whole minutes and seconds remaining when the sensor last refreshed. |
-| `realtime` | `1` means GTFS-RT supplied a prediction or delay, including delays carried forward from an earlier stop on the trip. `0` means the departure uses the published timetable. |
+| Field                                       | Meaning                                                                                                                                                                           |
+|---------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `line`                                      | Public line number or label.                                                                                                                                                      |
+| `direction`                                 | Destination from the GTFS schedule.                                                                                                                                               |
+| `departure`                                 | Departure time as `HH:MM` in the `Europe/Warsaw` time zone.                                                                                                                       |
+| `scheduled_departure`                       | Original timetable time in Warsaw (`HH:MM`).                                                                                                                                      |
+| `delay`                                     | Signed seconds relative to the timetable. Positive means late, negative means early, `0` means predicted on time and `null` means no prediction.                                  |
+| `departure_ts`                              | Unix timestamp in seconds, including the departure date.                                                                                                                          |
+| `time_to_departure`, `seconds_to_departure` | Whole minutes and seconds remaining when the sensor last refreshed.                                                                                                               |
+| `realtime`                                  | `true` means GTFS-RT supplied a prediction or delay, including delays carried forward from an earlier stop on the trip. `false` means the departure uses the published timetable. |
 
-To get JSON text in a Home Assistant template, use `to_json` and substitute your sensor's entity ID.
+To get a Python list of dictionaries in a Home Assistant template, use `from_json` and substitute your sensor's entity ID.
 
 ```jinja
-{{ (state_attr('sensor.mpk_lodz_your_stop_departures', 'list') or []) | to_json }}
+{{ (state_attr('sensor.mpk_lodz_your_stop_departures', 'list') or '[]') | from_json }}
 ```
 
 The list is available in the current sensor attributes. Recorder stores the sensor state and skips the `list` attribute.

@@ -68,7 +68,7 @@ class Departure:
             "scheduled_departure": datetime.fromtimestamp(scheduled, WARSAW).strftime("%H:%M"),
             "departure_ts": self.timestamp,
             "delay": self.delay,
-            "realtime": int(self.realtime),
+            "realtime": self.realtime,
         }
 
 
